@@ -3,9 +3,13 @@
 #  KzHOST — boot & shell interaktif (prompt: container@kzhost)
 #  Dipanggil lewat perintah `kzhost` (startup egg)
 # ──────────────────────────────────────────────────────────────
-KZ_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# `kzhost` adalah symlink → resolusikan ke lokasi asli skrip
+KZ_SCRIPTS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=commands.sh
-source "$KZ_SCRIPTS/commands.sh"
+if ! source "$KZ_SCRIPTS/commands.sh"; then
+  echo "[kzhost] FATAL: gagal memuat $KZ_SCRIPTS/commands.sh" >&2
+  exit 1
+fi
 
 export TERM="${TERM:-xterm-256color}"
 export PORT="${PORT:-3000}"
