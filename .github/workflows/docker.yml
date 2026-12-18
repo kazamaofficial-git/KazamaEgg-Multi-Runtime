@@ -1,18 +1,23 @@
-name: Build & Push Docker Image
+name: Build & Push Docker Images
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["**.md", "egg-*.json"]
+    paths-ignore: ["**.md", "egg-*.json", "provisioner/**"]
+  schedule:
+    - cron: "0 3 * * 1"     # tiap Senin: bangun ulang agar "latest" selalu versi terbaru
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE: ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime
+
 jobs:
-  build:
+  base:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,19 +27,46 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=semver,pattern={{version}}
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  variants:
+    needs: base
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:        # tag → runtime & versi (ubah di sini + di egg bila menambah varian)
+          - { tag: node22,    rt: nodejs, ver: "22"   }
+          - { tag: node24,    rt: nodejs, ver: "24"   }
+          - { tag: python3.12, rt: python, ver: "3.12" }
+          - { tag: python3.13, rt: python, ver: "3.13" }
+          - { tag: go1.26,    rt: go,     ver: "1.26" }
+          - { tag: php8.2,    rt: php,    ver: "8.2"  }
+          - { tag: php8.3,    rt: php,    ver: "8.3"  }
+          - { tag: php8.4,    rt: php,    ver: "8.4"  }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.variant
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            BASE_IMAGE=${{ env.IMAGE }}:latest
+            RT=${{ matrix.rt }}
+            VER=${{ matrix.ver }}
+          tags: ${{ env.IMAGE }}:${{ matrix.tag }}
