@@ -19,13 +19,19 @@ KZ_ACTIVE_MTIME=0
 shopt -s expand_aliases
 alias ll='ls -lah --color=auto' la='ls -A --color=auto' ls='ls --color=auto' grep='grep --color=auto'
 
-# ── pasang runtime sesuai variabel egg (*_VERSION) ────────────
+# ── aktifkan runtime: variabel *_VERSION > pilihan user (use) > default image (terbaru) ──
 kz_boot_runtimes() {
-  local pair rt var ver
+  local pair rt var ver key
+  kz_link_baked
   for pair in nodejs:NODE_VERSION bun:BUN_VERSION deno:DENO_VERSION python:PYTHON_VERSION go:GO_VERSION php:PHP_VERSION rust:RUST_VERSION; do
     rt="${pair%%:*}"; var="${pair##*:}"; ver="${!var:-}"
-    [[ -n $ver && ${ver,,} != none ]] || continue
-    kz_use "$rt" "$ver" || kz_warn "$(kz_label "$rt") $ver gagal dipasang — coba: use $rt <versi>"
+    if [[ -n $ver && ${ver,,} != none && ${ver,,} != auto ]]; then          # versi dipilih lewat panel
+      kz_use "$rt" "$ver" || kz_warn "$(kz_label "$rt") $ver gagal dipasang — coba: use $rt <versi>"
+    elif [[ -z $(kz_active_get "$rt") ]] || kz_auto_is "$rt"; then           # otomatis: default image / terbaru
+      key=$(kz_baked_default "$rt")
+      [[ -n $key ]] && kz_local_match "$rt" "$key" >/dev/null || key=$(kz_local_match "$rt" "$(kz_req "$rt" latest)" 2>/dev/null)
+      [[ -n $key ]] && kz_use_auto "$rt" "$key" >/dev/null
+    fi
   done
   [[ -n $(kz_active_get php) ]] && kz_composer_ensure
   [[ ${AUTO_UPDATE_PIP:-0} == 1 && -n $(kz_active_get python) ]] && { kz_info "Memperbarui pip ..."; python -m pip install -q --upgrade pip && kz_ok "pip $(pip --version | cut -d' ' -f2)"; }
