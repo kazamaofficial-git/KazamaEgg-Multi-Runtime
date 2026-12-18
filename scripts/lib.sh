@@ -19,6 +19,9 @@ KZ_BASE_PATH="${KZ_BASE_PATH:-$PATH}"
 export KZ_BASE_PATH KZ_HOME
 
 KZ_RUNTIMES="nodejs bun deno python go php rust"
+# runtime yang sudah dipasang di dalam image (read-only), di-link ke volume saat boot
+KZ_BAKED_HOME="${KZ_BAKED_HOME:-/opt/kzhost/baked}"
+KZ_BAKED_RT="$KZ_BAKED_HOME/rt"
 
 # true bila dipanggil dari proses shell interaktif KzHOST (boot.sh)
 kz_in_repl() { [[ -f "$KZ_RUN/repl.pid" && "$(<"$KZ_RUN/repl.pid")" == "$$" ]]; }
