@@ -1,0 +1,16 @@
+# ──────────────────────────────────────────────────────────────
+#  Varian KzHOST: menambah SATU versi runtime tertentu di atas image dasar
+#  dan menjadikannya default. Runtime lain tetap versi terbaru.
+#  build:  docker build -f Dockerfile.variant --build-arg RT=nodejs --build-arg VER=22 -t kzhost:node22 .
+# ──────────────────────────────────────────────────────────────
+ARG BASE_IMAGE=ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest
+FROM ${BASE_IMAGE}
+
+ARG RT
+ARG VER
+USER root
+RUN test -n "$RT" && test -n "$VER" \
+    && /opt/kzhost/scripts/kz-bake "$RT" "$VER" --default \
+    && rm -rf /opt/kzhost/baked/cache /opt/kzhost/baked/logs /opt/kzhost/baked/run \
+    && chmod -R a+rX /opt/kzhost/baked && cat /opt/kzhost/baked/defaults
+USER container
