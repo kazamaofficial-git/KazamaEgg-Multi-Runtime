@@ -7,10 +7,18 @@
     "exported_at": "2026-12-17T20:00:00+07:00",
     "name": "KazamaEgg Multi Runtime",
     "author": "kazamaofficial-git@users.noreply.github.com",
-    "description": "KzHOST (KazamaHOST) — satu egg untuk NodeJS, Bun, Deno, Python, Go, PHP, dan Rust dengan pilihan versi, startup command ala egg NodeJS, subdomain gratis *.kazamahost.web.id, Cloudflare Tunnel, Uptime Kuma, PM2, proxy, notifikasi Discord/Telegram, dan 60+ CLI bawaan. Ketik 'help' di console; jalankan aplikasi dengan 'run startup'.",
+    "description": "KzHOST (KazamaHOST) — satu egg untuk NodeJS, Bun, Deno, Python, Go, PHP, dan Rust. Semua runtime versi TERBARU sudah terpasang dan aktif otomatis; pilih versi lain lewat Docker Image (Node 22/24, Python 3.12/3.13, Go, PHP 8.2–8.4). Startup command ala egg NodeJS, subdomain gratis *.kazamahost.web.id, Cloudflare Tunnel, Uptime Kuma, PM2, proxy, notifikasi Discord/Telegram, dan 60+ CLI bawaan. Ketik 'help' di console; jalankan aplikasi dengan 'run startup'.",
     "features": null,
     "docker_images": {
-        "KzHOST Multi Runtime (Ubuntu 22.04)": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest"
+        "KzHOST • Semua Runtime Terbaru (Rekomendasi)": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest",
+        "KzHOST • Node.js 22": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:node22",
+        "KzHOST • Node.js 24": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:node24",
+        "KzHOST • Python 3.12": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:python3.12",
+        "KzHOST • Python 3.13": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:python3.13",
+        "KzHOST • Go 1.26": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:go1.26",
+        "KzHOST • PHP 8.2": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:php8.2",
+        "KzHOST • PHP 8.3": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:php8.3",
+        "KzHOST • PHP 8.4": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:php8.4"
     },
     "file_denylist": [],
     "startup": "kzhost",
@@ -40,9 +48,9 @@
         },
         {
             "name": "Node.js Version",
-            "description": "Versi Node.js: lts, latest, 22, 24, 26 atau versi persis (mis. 24.1.0). Ganti kapan saja di console: nvm use 24",
+            "description": "Kosong = ikut Docker image (terbaru). Isi hanya jika ingin versi lain dari image: 22, 24, 26, lts, atau versi persis (mis. 24.1.0). Bisa diganti di console: nvm use 24",
             "env_variable": "NODE_VERSION",
-            "default_value": "lts",
+            "default_value": "",
             "user_viewable": true,
             "user_editable": true,
             "rules": "nullable|string|max:20",
@@ -50,7 +58,7 @@
         },
         {
             "name": "Python Version",
-            "description": "Versi Python: 3.12, 3.13, latest. Kosong = dipasang otomatis (terbaru) saat python/pip pertama dipakai.",
+            "description": "Kosong = ikut Docker image (terbaru). Opsional: 3.12, 3.13, atau versi persis — dipasang otomatis bila belum ada.",
             "env_variable": "PYTHON_VERSION",
             "default_value": "",
             "user_viewable": true,
@@ -60,7 +68,7 @@
         },
         {
             "name": "Golang Version",
-            "description": "Versi Go: 1.24, 1.26, latest. Kosong = otomatis saat go pertama dipakai.",
+            "description": "Kosong = ikut Docker image (terbaru). Opsional: 1.24, 1.26, atau versi persis.",
             "env_variable": "GO_VERSION",
             "default_value": "",
             "user_viewable": true,
@@ -70,7 +78,7 @@
         },
         {
             "name": "PHP Version",
-            "description": "Versi PHP: 8.2, 8.3, 8.4, latest. Kosong = otomatis saat php pertama dipakai.",
+            "description": "Kosong = ikut Docker image (terbaru). Opsional: 8.2, 8.3, 8.4, atau versi persis.",
             "env_variable": "PHP_VERSION",
             "default_value": "",
             "user_viewable": true,
@@ -80,7 +88,7 @@
         },
         {
             "name": "Deno Version",
-            "description": "Versi Deno: 2, 2.1, latest. Kosong = otomatis saat deno pertama dipakai.",
+            "description": "Kosong = terbaru (bawaan image). Opsional: 2, 2.1, atau versi persis.",
             "env_variable": "DENO_VERSION",
             "default_value": "",
             "user_viewable": true,
@@ -90,7 +98,7 @@
         },
         {
             "name": "Bun Version",
-            "description": "Versi Bun: latest, 1, 1.2, 1.2.3. Kosong = otomatis saat bun pertama dipakai.",
+            "description": "Kosong = terbaru (bawaan image). Opsional: 1, 1.2, atau versi persis.",
             "env_variable": "BUN_VERSION",
             "default_value": "",
             "user_viewable": true,
@@ -110,7 +118,7 @@
         },
         {
             "name": "Rust Toolchain",
-            "description": "Toolchain Rust: stable, beta, nightly, atau 1.80. Kosong = stable otomatis saat cargo/rustc pertama dipakai.",
+            "description": "Kosong = stable (bawaan image). Opsional: beta, nightly, atau 1.80.",
             "env_variable": "RUST_VERSION",
             "default_value": "",
             "user_viewable": true,
