@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# kz-tool — multiplexer: symlink bernama perintah (ntop, vault, tunnel, ...) → kz_cmd <nama>
+KZ_SCRIPTS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+source "$KZ_SCRIPTS/commands.sh"
+kz_load_env
+kz_proxy_apply
+name="$(basename "$0")"
+[[ $name == kz-tool ]] && exec "$KZ_SCRIPTS/kz" "$@"
+kz_cmd "$name" "$@"
+rc=$?
+[[ $rc == 127 ]] && { kz_err "Perintah tidak dikenal: $name"; exit 1; }
+exit $rc
