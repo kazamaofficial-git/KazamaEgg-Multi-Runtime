@@ -95,11 +95,18 @@ RUN set -eux; chmod +x /opt/kzhost/scripts/* /entrypoint.sh; \
     printf 'export KZ_ROOT=/opt/kzhost\nalias ll="ls -lah --color=auto"\nalias la="ls -A --color=auto"\nalias cls=clear\n' > /etc/profile.d/kzhost.sh; \
     printf '. /etc/profile.d/kzhost.sh\n' >> /etc/bash.bashrc
 
+# ── Semua runtime TERBARU sudah terpasang di image (otomatis aktif saat boot) ──
+# Versi lain dipilih lewat varian image (Dockerfile.variant) atau variabel *_VERSION di panel.
+RUN set -eux; \
+    for rt in nodejs bun deno python go php rust; do /opt/kzhost/scripts/kz-bake "$rt" latest; done; \
+    rm -rf /opt/kzhost/baked/cache /opt/kzhost/baked/logs /opt/kzhost/baked/run; \
+    chmod -R a+rX /opt/kzhost/baked; cat /opt/kzhost/baked/defaults
+
 # Pengguna non-root seperti yolks Pterodactyl
 RUN useradd -m -d /home/container -s /bin/bash container
 
 USER container
-ENV USER=container HOME=/home/container KZ_ROOT=/opt/kzhost
+ENV USER=container HOME=/home/container KZ_ROOT=/opt/kzhost KZ_BAKED_HOME=/opt/kzhost/baked
 WORKDIR /home/container
 
 STOPSIGNAL SIGINT
