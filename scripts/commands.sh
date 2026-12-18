@@ -27,7 +27,7 @@ ${B}RUNTIME & VERSI${R}
 ${W}Runtime${R}: nodejs(node) bun deno python(py) go php rust
 ${W}Contoh${R}: use node 24 | use node lts | use bun latest | use deno 2 | use python 3.13
         use go 1.24 | use php 8.4 | use rust nightly
-${G}Runtime non-Node otomatis dipasang saat perintahnya pertama dipakai (python, go, php, cargo ...).${R}
+${G}Semua runtime terbaru sudah terpasang di image & aktif otomatis. Versi lain: pilih Docker Image di panel atau pakai perintah di atas.${R}
 EOF
     ;;
   app|startup)
