@@ -117,6 +117,7 @@ kz_install_rust() {
   "$CARGO_HOME/bin/rustup" toolchain install "$req" --profile minimal -c rustfmt -c clippy --no-self-update \
     || "$CARGO_HOME/bin/rustup" toolchain install "$req" --profile minimal --no-self-update || return 1
   kz_finish rust "$req" "$req"; KZ_KEY="$req"
+  rm -f "$d/$req/.baked"       # versi ini sekarang terpasang di volume (bukan dari image)
 }
 
 # ── kz_install <runtime> [versi] [force] ──────────────────────
@@ -172,8 +173,14 @@ kz_load_env() {
               mkdir -p "$PHPRC"
               [[ -f $PHPRC/php.ini ]] || printf 'memory_limit=512M\ndisplay_errors=On\nerror_reporting=E_ALL\ndate.timezone=%s\n' "${TZ:-UTC}" > "$PHPRC/php.ini"
               p+="$d/bin:$COMPOSER_HOME/vendor/bin:" ;;
-      rust)   export RUSTUP_HOME="$KZ_RT/rust/_rustup" CARGO_HOME="$KZ_RT/rust/_cargo" RUSTUP_TOOLCHAIN="$key"
-              p+="$CARGO_HOME/bin:" ;;
+      rust)   export CARGO_HOME="$KZ_RT/rust/_cargo" RUSTUP_TOOLCHAIN="$key"
+              if [[ -f $d/.baked ]]; then        # toolchain dari image: RUSTUP_HOME read-only, cargo cache di volume
+                export RUSTUP_HOME="$KZ_BAKED_RT/rust/_rustup"
+                p+="$KZ_BAKED_RT/rust/_cargo/bin:$CARGO_HOME/bin:"
+              else
+                export RUSTUP_HOME="$KZ_RT/rust/_rustup"
+                p+="$CARGO_HOME/bin:"
+              fi ;;
     esac
   done
   export PATH="${p}$KZ_HOME/npm-global/bin:$KZ_HOME/bin:$HOME/.local/bin:$KZ_BASE_PATH"
@@ -185,8 +192,41 @@ kz_use() {
   rt=$(kz_norm "${1:-}") || { kz_err "Runtime tidak dikenal: '${1:-}' (nodejs bun deno python go php rust)"; return 1; }
   kz_install "$rt" "${2:-}" "${3:-0}" || return 1
   kz_active_set "$rt" "$KZ_KEY"
+  kz_auto_unmark "$rt"
   kz_load_env
   [[ $rt == php ]] && kz_composer_ensure
+  return 0
+}
+
+# pilihan otomatis (default image) vs pilihan manual user
+kz_auto_is()     { grep -qx "$1" "$KZ_HOME/active.auto" 2>/dev/null; }
+kz_auto_mark()   { kz_auto_is "$1" || echo "$1" >> "$KZ_HOME/active.auto"; }
+kz_auto_unmark() { [[ -f $KZ_HOME/active.auto ]] && sed -i "/^$1\$/d" "$KZ_HOME/active.auto"; return 0; }
+kz_use_auto()    { kz_use "$@" && kz_auto_mark "$(kz_norm "$1")"; }
+
+# ── runtime ter-bake di image ─────────────────────────────────
+kz_baked_default() { grep -E "^$1=" "$KZ_BAKED_HOME/defaults" 2>/dev/null | tail -1 | cut -d= -f2-; }
+
+kz_link_baked() { # symlink semua versi ter-bake ke volume (tanpa menyalin data)
+  [[ -d $KZ_BAKED_RT ]] || return 0
+  local rt d key v
+  for rt in $KZ_RUNTIMES; do
+    [[ -d $KZ_BAKED_RT/$rt ]] || continue
+    mkdir -p "$KZ_RT/$rt"
+    for d in "$KZ_BAKED_RT/$rt"/*/; do
+      d="${d%/}"; key="${d##*/}"
+      [[ $key == _* || ! -f $d/.kz-installed ]] && continue
+      if [[ $rt == rust ]]; then
+        mkdir -p "$KZ_RT/rust/$key"; touch "$KZ_RT/rust/$key/.kz-installed"
+        [[ -x $KZ_RT/rust/_rustup/toolchains/$key-x86_64-unknown-linux-gnu/bin/rustc ]] || touch "$KZ_RT/rust/$key/.baked"
+      elif [[ ! -e $KZ_RT/$rt/$key ]]; then
+        ln -s "$d" "$KZ_RT/$rt/$key"
+      fi
+    done
+    for v in "$KZ_BAKED_RT/$rt"/.alias-*; do [[ -f $v ]] && cp -f "$v" "$KZ_RT/$rt/"; done
+  done
+  # symlink rusak (versi lama sudah dihapus dari image)
+  for d in "$KZ_RT"/*/*; do [[ -L $d && ! -e $d ]] && rm -f "$d"; done
   return 0
 }
 
