@@ -1,0 +1,412 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-17T20:00:00+07:00",
+    "name": "KazamaEgg Multi Runtime",
+    "author": "kazamaofficial-git@users.noreply.github.com",
+    "description": "KzHOST (KazamaHOST) — satu egg untuk NodeJS, Bun, Deno, Python, Go, PHP, dan Rust dengan pilihan versi, startup command ala egg NodeJS, subdomain gratis *.kazamahost.web.id, Cloudflare Tunnel, Uptime Kuma, PM2, proxy, notifikasi Discord/Telegram, dan 60+ CLI bawaan. Ketik 'help' di console; jalankan aplikasi dengan 'run startup'.",
+    "features": null,
+    "docker_images": {
+        "KzHOST Multi Runtime (Ubuntu 22.04)": "ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest"
+    },
+    "file_denylist": [],
+    "startup": "kzhost",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\": \"ONLINE • READY\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\n# KazamaEgg Multi Runtime — installer\n# Runtime & dependensi dipasang saat server pertama kali dijalankan (bukan di tahap install).\nmkdir -p /mnt/server/.kzhost\necho \"KzHOST (KazamaHOST) siap.\"\necho \"Nyalakan server, lalu ketik 'help' di console untuk daftar perintah.\"\nexit 0\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Startup Command",
+            "description": "Perintah yang dijalankan oleh 'run startup'. Contoh: npm start, node index.js, python main.py, go run ., php -S 0.0.0.0:{{PORT}}, cargo run --release. Kosong = deteksi otomatis dari file proyek.",
+            "env_variable": "STARTUP_CMD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:500",
+            "field_type": "text"
+        },
+        {
+            "name": "Node.js Version",
+            "description": "Versi Node.js: lts, latest, 22, 24, 26 atau versi persis (mis. 24.1.0). Ganti kapan saja di console: nvm use 24",
+            "env_variable": "NODE_VERSION",
+            "default_value": "lts",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Python Version",
+            "description": "Versi Python: 3.12, 3.13, latest. Kosong = dipasang otomatis (terbaru) saat python/pip pertama dipakai.",
+            "env_variable": "PYTHON_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Golang Version",
+            "description": "Versi Go: 1.24, 1.26, latest. Kosong = otomatis saat go pertama dipakai.",
+            "env_variable": "GO_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "PHP Version",
+            "description": "Versi PHP: 8.2, 8.3, 8.4, latest. Kosong = otomatis saat php pertama dipakai.",
+            "env_variable": "PHP_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Deno Version",
+            "description": "Versi Deno: 2, 2.1, latest. Kosong = otomatis saat deno pertama dipakai.",
+            "env_variable": "DENO_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Bun Version",
+            "description": "Versi Bun: latest, 1, 1.2, 1.2.3. Kosong = otomatis saat bun pertama dipakai.",
+            "env_variable": "BUN_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Composer Version",
+            "description": "Versi Composer (aktif bersama PHP): latest, 2, lts, atau versi persis (mis. 2.7.9).",
+            "env_variable": "COMPOSER_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Rust Toolchain",
+            "description": "Toolchain Rust: stable, beta, nightly, atau 1.80. Kosong = stable otomatis saat cargo/rustc pertama dipakai.",
+            "env_variable": "RUST_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Subdomain Gratis KazamaHOST",
+            "description": "Subdomain gratis: isi 'mybot' → https://mybot.kazamahost.web.id (3–32 huruf kecil/angka/-). Mengarah ke Port Aplikasi.",
+            "env_variable": "SUBDOMAIN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|regex:/^[a-z0-9]([a-z0-9-]{1,30})[a-z0-9]$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Port Aplikasi (Subdomain)",
+            "description": "Port internal aplikasimu yang dituju subdomain (juga diekspor sebagai $PORT). Contoh: 3000.",
+            "env_variable": "PORT",
+            "default_value": "3000",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Cloudflare Tunnel Token (Domain Sendiri)",
+            "description": "Token Cloudflare Tunnel untuk domain milikmu sendiri (Zero Trust → Networks → Tunnels). Jika diisi, menggantikan subdomain gratis.",
+            "env_variable": "CF_TUNNEL_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:1000",
+            "field_type": "text"
+        },
+        {
+            "name": "Proxy Type",
+            "description": "Tipe proxy keluar: http, https, socks4, atau socks5.",
+            "env_variable": "PROXY_TYPE",
+            "default_value": "http",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|in:http,https,socks4,socks5",
+            "field_type": "text"
+        },
+        {
+            "name": "Proxy Host / IP",
+            "description": "Host atau IP proxy. Kosong = tanpa proxy.",
+            "env_variable": "PROXY_HOST",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Proxy Port",
+            "description": "Port proxy.",
+            "env_variable": "PROXY_PORT",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Proxy Username",
+            "description": "Username proxy (opsional).",
+            "env_variable": "PROXY_USER",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Proxy Password",
+            "description": "Password proxy (opsional).",
+            "env_variable": "PROXY_PASS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Repository URL",
+            "description": "URL repository HTTPS yang di-clone otomatis. Contoh: https://github.com/user/repo",
+            "env_variable": "GIT_REPO",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:300",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Branch",
+            "description": "Branch yang di-clone. Kosong = branch default.",
+            "env_variable": "GIT_BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Access Token",
+            "description": "Personal Access Token untuk repository privat.",
+            "env_variable": "GIT_ACCESS_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:300",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Username",
+            "description": "Username Git (untuk autentikasi repo privat & git config user.name).",
+            "env_variable": "GIT_USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Email",
+            "description": "Email untuk git config user.email.",
+            "env_variable": "GIT_EMAIL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|email|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Discord Webhook URL",
+            "description": "Webhook Discord untuk notifikasi server online/berhenti & aplikasi crash. Tes: test-notify",
+            "env_variable": "DISCORD_WEBHOOK_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:400",
+            "field_type": "text"
+        },
+        {
+            "name": "Telegram Bot Token",
+            "description": "Token bot Telegram (dari @BotFather).",
+            "env_variable": "TELEGRAM_BOT_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "Telegram Chat ID",
+            "description": "Chat ID tujuan notifikasi Telegram.",
+            "env_variable": "TELEGRAM_CHAT_ID",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Enable Uptime Kuma",
+            "description": "1 = pasang & jalankan Uptime Kuma otomatis (via PM2).",
+            "env_variable": "ENABLE_UPTIME_KUMA",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Uptime Kuma Port",
+            "description": "Port dashboard Uptime Kuma.",
+            "env_variable": "UPTIME_KUMA_PORT",
+            "default_value": "3001",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update Uptime Kuma",
+            "description": "1 = perbarui Uptime Kuma ke rilis terbaru setiap boot.",
+            "env_variable": "AUTO_UPDATE_UPTIME_KUMA",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Update Pip",
+            "description": "1 = perbarui pip setiap boot (bila Python aktif).",
+            "env_variable": "AUTO_UPDATE_PIP",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Auto Start",
+            "description": "1 = jalankan Startup Command otomatis saat server hidup (seperti egg NodeJS). 0 = tunggu perintah 'run startup'.",
+            "env_variable": "AUTO_START",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Matikan Server Saat App Berhenti",
+            "description": "1 = server ikut berhenti bila aplikasi berhenti/crash (agar auto-restart panel bekerja). Cocok bersama Auto Start = 1.",
+            "env_variable": "EXIT_WITH_APP",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Auto Pull",
+            "description": "1 = git pull setiap 'run startup' / restart (bila GIT_REPO diisi).",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Pasang Dependensi",
+            "description": "1 = otomatis npm install / pip install -r / go mod download / composer install / cargo fetch sebelum menjalankan.",
+            "env_variable": "INSTALL_DEPS",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Paket Tambahan",
+            "description": "Paket ekstra (spasi) yang dipasang lewat package manager runtime proyek (npm/bun/pip/go get/composer/cargo install).",
+            "env_variable": "PACKAGES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:500",
+            "field_type": "text"
+        },
+        {
+            "name": "Environment Variables",
+            "description": "Variabel kustom, format KEY=VALUE dipisah titik koma. Contoh: NODE_ENV=production;TZ=Asia/Jakarta",
+            "env_variable": "CUSTOM_ENVIRONMENT_VARIABLES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:1000",
+            "field_type": "text"
+        },
+        {
+            "name": "Base Domain (admin)",
+            "description": "Domain dasar subdomain gratis.",
+            "env_variable": "KZ_BASE_DOMAIN",
+            "default_value": "kazamahost.web.id",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Provisioner API URL (admin)",
+            "description": "URL provisioner subdomain (lihat provisioner/README.md). Kosong = subdomain gratis nonaktif.",
+            "env_variable": "KZ_DOMAIN_API",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string|max:300",
+            "field_type": "text"
+        },
+        {
+            "name": "Provisioner API Key (admin)",
+            "description": "Kunci Bearer provisioner subdomain.",
+            "env_variable": "KZ_DOMAIN_KEY",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string|max:300",
+            "field_type": "text"
+        }
+    ]
+}
