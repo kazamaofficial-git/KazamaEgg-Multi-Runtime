@@ -122,12 +122,34 @@ docker build -t ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest .
 
 ---
 
+# 🐳 Pilih Versi lewat Docker Image
+
+Di panel (Startup → **Docker Image**) pilih salah satu:
+
+| Image | Isi |
+|---|---|
+| `:latest` — *Semua Runtime Terbaru (rekomendasi)* | Node, Bun, Deno, Python, Go, PHP, Rust versi terbaru |
+| `:node22` · `:node24` | Terbaru + Node.js 22 / 24 sebagai default |
+| `:python3.12` · `:python3.13` | Terbaru + Python 3.12 / 3.13 sebagai default |
+| `:go1.26` | Terbaru + Go 1.26 sebagai default |
+| `:php8.2` · `:php8.3` · `:php8.4` | Terbaru + PHP 8.2 / 8.3 / 8.4 sebagai default |
+
+Varian **menambah** satu versi di atas image dasar (versi terbaru tetap ada), jadi `nvm ls` / `versions` menampilkan keduanya dan bisa ditukar kapan saja dengan `nvm use` / `use`. CI membangun ulang tiap Senin agar `latest` selalu segar. Menambah varian baru: tambahkan satu baris di `matrix` pada `.github/workflows/docker.yml` dan satu entri `docker_images` di egg.
+
+```bash
+docker build -t kzhost:latest .                                                   # image dasar (semua terbaru)
+docker build -f Dockerfile.variant --build-arg BASE_IMAGE=kzhost:latest \
+             --build-arg RT=nodejs --build-arg VER=22 -t kzhost:node22 .          # varian
+```
+
+---
+
 # 🧩 Variabel Egg (Tab Startup)
 
 | Kategori | Variabel | Default | Fungsi |
 |---|---|---|---|
 | System | `STARTUP_CMD` | *(kosong)* | Perintah untuk `run startup`. Kosong = deteksi otomatis |
-| Runtime | `NODE_VERSION` | `lts` | `lts` `latest` `22` `24` `26` atau versi persis |
+| Runtime | `NODE_VERSION` | *(kosong)* | Kosong = ikut Docker image. Opsional: `22` `24` `26` `lts` atau versi persis |
 | Runtime | `PYTHON_VERSION` | *(kosong)* | `3.12` `3.13` `latest` |
 | Runtime | `GO_VERSION` | *(kosong)* | `1.24` `latest` |
 | Runtime | `PHP_VERSION` | *(kosong)* | `8.2` `8.3` `8.4` `latest` |
@@ -150,7 +172,7 @@ docker build -t ghcr.io/kazamaofficial-git/kazamaegg-multi-runtime:latest .
 | *KzHOST* | `CUSTOM_ENVIRONMENT_VARIABLES` | – | `KEY=VALUE;KEY2=VALUE2` |
 | *Admin* | `KZ_BASE_DOMAIN` `KZ_DOMAIN_API` `KZ_DOMAIN_KEY` | `kazamahost.web.id` | Tersembunyi dari user — lihat [provisioner](./provisioner/README.md) |
 
-> Hanya **Node.js** yang langsung tersedia (bawaan image). Runtime lain **dipasang otomatis saat perintahnya pertama dipakai** (`python`, `pip`, `go`, `php`, `composer`, `cargo`, `bun`, `deno` ...), atau langsung saat boot bila variabel `*_VERSION`-nya diisi. Hasil pemasangan tersimpan di `/home/container/.kzhost/rt/` sehingga hanya sekali per versi.
+> **Semua runtime versi terbaru sudah terpasang di image dan aktif otomatis** — tidak perlu `use`. Versi lain dipilih lewat **Docker Image** (lihat bawah). Variabel `*_VERSION` hanya opsional untuk versi di luar image; versi tambahan dipasang otomatis sekali ke `/home/container/.kzhost/rt/`.
 
 ### 🌐 Subdomain `*.kazamahost.web.id` & Domain Sendiri
 
@@ -264,7 +286,8 @@ Placeholder gaya panel didukung di startup command: `php -S 0.0.0.0:{{PORT}}`.
 ```text
 KazamaEgg-Multi-Runtime/
 ├── egg-kazama-multi-runtime.json   # Egg Pterodactyl (PTDL_v2)
-├── Dockerfile                      # Ubuntu 22.04 + toolchain + 60+ CLI
+├── Dockerfile                      # Ubuntu 22.04 + 60+ CLI + semua runtime terbaru ter-bake
+├── Dockerfile.variant              # Varian: tambah 1 versi runtime sebagai default
 ├── scripts/
 │   ├── entrypoint.sh               # Entrypoint ala yolks (eval STARTUP)
 │   ├── boot.sh                     # Boot + shell container@kzhost
@@ -272,7 +295,7 @@ KazamaEgg-Multi-Runtime/
 │   ├── tools.sh                    # vault, lock, notify, proxy, ntop, bench, ...
 │   ├── net.sh                      # tunnel, subdomain/cloudflared, Uptime Kuma, nvm
 │   ├── banner.sh · app.sh · runtimes.sh · lib.sh
-│   ├── kz · kz-tool                # CLI `kz` & multiplexer perintah
+│   ├── kz · kz-tool · kz-bake      # CLI `kz`, multiplexer perintah, pemasang runtime saat build
 ├── provisioner/                    # Server subdomain *.kazamahost.web.id (admin)
 ├── assets/logo.txt                 # Logo ASCII KZHOST
 ├── .github/workflows/docker.yml    # Build & push image ke GHCR (amd64)
