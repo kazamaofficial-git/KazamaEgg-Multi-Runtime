@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# kz — CLI KzHOST (KazamaHOST).  Contoh: kz use node 22 | kz versions | kz help
+KZ_SCRIPTS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+source "$KZ_SCRIPTS/commands.sh"
+kz_load_env
+kz_proxy_apply
+if [[ $# -eq 0 ]]; then kz_help; exit 0; fi
+kz_cmd "$@"
+rc=$?
+if [[ $rc == 127 ]]; then kz_err "Perintah tidak dikenal: $1  (ketik: kz help)"; exit 1; fi
+exit $rc
