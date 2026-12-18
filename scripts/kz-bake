@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# kz-bake <runtime> <versi> [--default]  — dipakai saat build image: pasang runtime ke /opt/kzhost/baked
+# Contoh: kz-bake nodejs latest ; kz-bake python 3.12 --default
+set -e
+export KZ_HOME="${KZ_BAKED_HOME:-/opt/kzhost/baked}" KZ_BAKED_HOME="${KZ_BAKED_HOME:-/opt/kzhost/baked}"
+export KZ_WORKDIR=/tmp
+KZ_SCRIPTS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+source "$KZ_SCRIPTS/runtimes.sh"
+rt=$(kz_norm "${1:?runtime}") ; ver="${2:-latest}"
+kz_install "$rt" "$ver" 1 || { echo "kz-bake: gagal memasang $rt $ver" >&2; exit 1; }
+if [[ ${3:-} == --default || $ver == latest ]]; then
+  # "latest" menjadi default hanya bila belum ada default; --default selalu menimpa
+  if [[ ${3:-} == --default || -z $(kz_baked_default "$rt") ]]; then
+    mkdir -p "$KZ_BAKED_HOME"; touch "$KZ_BAKED_HOME/defaults"
+    grep -vE "^$rt=" "$KZ_BAKED_HOME/defaults" > "$KZ_BAKED_HOME/defaults.new" || true
+    echo "$rt=$KZ_KEY" >> "$KZ_BAKED_HOME/defaults.new"; mv "$KZ_BAKED_HOME/defaults.new" "$KZ_BAKED_HOME/defaults"
+  fi
+fi
+chmod -R a+rX "$KZ_BAKED_HOME"
+echo "kz-bake: $rt $KZ_KEY OK"
